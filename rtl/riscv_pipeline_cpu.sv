@@ -69,7 +69,6 @@ module riscv_pipeline_cpu (
 
     logic        memwb_v;
     logic [4:0]  memwb_rd;
-    logic [31:0] memwb_d;
     riscv_control_t memwb_cu;
 
     logic        wb_we;
@@ -205,7 +204,6 @@ module riscv_pipeline_cpu (
         endcase
     end
 
-    assign wb_data = memwb_d;
     assign wb_we   = memwb_v && memwb_cu.reg_write && (memwb_rd != 5'd0);
 
     always_ff @(posedge clk) begin
@@ -250,7 +248,7 @@ module riscv_pipeline_cpu (
 
             memwb_v     <= exmem_v;
             memwb_rd    <= exmem_rd;
-            memwb_d     <= mem_wb_data;
+            wb_data     <= mem_wb_data;
             memwb_cu    <= exmem_cu;
         end
     end
