@@ -43,6 +43,30 @@ module riscv_control_unit (
                     end
                 end
             end
+            OPCODE_LOAD: begin
+                if (funct3 == 3'b010) begin
+                    cu.reg_write   = 1'b1;
+                    cu.mem_read    = 1'b1;
+                    cu.alu_src_imm = 1'b1;
+                    cu.alu_op      = ALU_ADD;
+                    cu.wb_src      = WB_SRC_MEM;
+                end
+            end
+            OPCODE_STORE: begin
+                if (funct3 == 3'b010) begin
+                    cu.mem_we      = 1'b1;
+                    cu.alu_src_imm = 1'b1;
+                    cu.alu_op      = ALU_ADD;
+                    cu.wb_src      = WB_SRC_ALU;
+                end
+            end
+            OPCODE_BRANCH: begin
+                if (funct3 == 3'b000 || funct3 == 3'b001) begin
+                    cu.is_branch = 1'b1;
+                    cu.alu_op    = ALU_SUB;
+                    cu.branch_op = (funct3 == 3'b001) ? BR_NE : BR_EQ;
+                end
+            end
             default: begin
                 cu = riscv_control_zero();
             end

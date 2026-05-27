@@ -19,10 +19,17 @@ localparam logic [3:0] ALU_ADD = 4'd0;
 localparam logic [3:0] ALU_SUB = 4'd1;
 localparam logic [3:0] ALU_PASS_B = 4'd2;
 
+localparam logic [2:0] BR_EQ = 3'd0;
+localparam logic [2:0] BR_NE = 3'd1;
+
 localparam logic [1:0] WB_SRC_ALU = 2'd0;
 localparam logic [1:0] WB_SRC_MEM = 2'd1;
 localparam logic [1:0] WB_SRC_IMM = 2'd2;
 localparam logic [1:0] WB_SRC_PC4 = 2'd3;
+
+localparam logic [1:0] FWD_RF  = 2'd0;
+localparam logic [1:0] FWD_MEM = 2'd1;
+localparam logic [1:0] FWD_WB  = 2'd2;
 
 localparam logic [6:0] OPCODE_LUI    = 7'b0110111;
 localparam logic [6:0] OPCODE_OP_IMM = 7'b0010011;
