@@ -12,8 +12,7 @@ module riscv_alu (
         case (op)
             ALU_ADD:    y = a + b;
             ALU_SUB:    y = a - b;
-            ALU_PASS_B: y = b;
-            default:    y = 32'b0;
+            default:    y = b;
         endcase
     end
 

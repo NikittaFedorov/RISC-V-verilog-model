@@ -67,9 +67,9 @@ module riscv_control_unit (
                     cu.branch_op = (funct3 == 3'b001) ? BR_NE : BR_EQ;
                 end
             end
-            default: begin
-                cu = riscv_control_zero();
-            end
+            // default: begin
+            //     cu = riscv_control_zero();
+            // end
         endcase
     end
 

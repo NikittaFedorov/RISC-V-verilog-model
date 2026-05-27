@@ -220,36 +220,10 @@ module riscv_pipeline_cpu (
     always_ff @(posedge clk) begin
         if (rst) begin
             pc <= 32'b0;
-
             ifde_v     <= 1'b0;
-            ifde_pc    <= 32'b0;
-            ifde_instr <= `RISCV_NOP;
-
             deex_v     <= 1'b0;
-            deex_pc    <= 32'b0;
-            deex_instr <= `RISCV_NOP;
-            deex_rs1   <= 5'b0;
-            deex_rs2   <= 5'b0;
-            deex_rd    <= 5'b0;
-            deex_rs1v  <= 32'b0;
-            deex_rs2v  <= 32'b0;
-            deex_imm   <= 32'b0;
-            deex_cu    <= riscv_control_zero();
-
             exmem_v     <= 1'b0;
-            exmem_pc    <= 32'b0;
-            exmem_instr <= `RISCV_NOP;
-            exmem_rd    <= 5'b0;
-            exmem_alu   <= 32'b0;
-            exmem_wd    <= 32'b0;
-            exmem_cu    <= riscv_control_zero();
-
             memwb_v     <= 1'b0;
-            memwb_pc    <= 32'b0;
-            memwb_instr <= `RISCV_NOP;
-            memwb_rd    <= 5'b0;
-            memwb_d     <= 32'b0;
-            memwb_cu    <= riscv_control_zero();
         end else begin
             if (pc_we) begin
                 pc <= pc_next;
@@ -257,8 +231,6 @@ module riscv_pipeline_cpu (
 
             if (ifde_flush) begin
                 ifde_v     <= 1'b0;
-                ifde_pc    <= 32'b0;
-                ifde_instr <= `RISCV_NOP;
             end else if (ifde_we) begin
                 ifde_v     <= 1'b1;
                 ifde_pc    <= pc;
@@ -267,15 +239,6 @@ module riscv_pipeline_cpu (
 
             if (deex_flush) begin
                 deex_v     <= 1'b0;
-                deex_pc    <= 32'b0;
-                deex_instr <= `RISCV_NOP;
-                deex_rs1   <= 5'b0;
-                deex_rs2   <= 5'b0;
-                deex_rd    <= 5'b0;
-                deex_rs1v  <= 32'b0;
-                deex_rs2v  <= 32'b0;
-                deex_imm   <= 32'b0;
-                deex_cu    <= riscv_control_zero();
             end else begin
                 deex_v     <= ifde_v;
                 deex_pc    <= ifde_pc;
@@ -286,7 +249,7 @@ module riscv_pipeline_cpu (
                 deex_rs1v  <= de_rs1v;
                 deex_rs2v  <= de_rs2v;
                 deex_imm   <= de_imm;
-                deex_cu    <= ifde_v ? de_cu : riscv_control_zero();
+                deex_cu    <= de_cu;
             end
 
             exmem_v     <= deex_v;
@@ -295,14 +258,14 @@ module riscv_pipeline_cpu (
             exmem_rd    <= deex_rd;
             exmem_alu   <= ex_alu;
             exmem_wd    <= ex_rs2_forwarded;
-            exmem_cu    <= deex_v ? deex_cu : riscv_control_zero();
+            exmem_cu    <= deex_cu;
 
             memwb_v     <= exmem_v;
             memwb_pc    <= exmem_pc;
             memwb_instr <= exmem_instr;
             memwb_rd    <= exmem_rd;
             memwb_d     <= mem_wb_data;
-            memwb_cu    <= exmem_v ? exmem_cu : riscv_control_zero();
+            memwb_cu    <= exmem_cu;
         end
     end
 
