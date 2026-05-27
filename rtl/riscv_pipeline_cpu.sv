@@ -65,10 +65,11 @@ module riscv_pipeline_cpu (
     logic [31:0] exmem_wd;
     riscv_control_t exmem_cu;
 
-    logic [31:0] mem_wb_data;
+    logic [31:0] mem_data;
 
     logic        memwb_v;
     logic [4:0]  memwb_rd;
+    logic [31:0] memwb_data;
     riscv_control_t memwb_cu;
 
     logic        wb_we;
@@ -199,11 +200,12 @@ module riscv_pipeline_cpu (
 
     always @* begin
         case (exmem_cu.wb_src)
-            WB_SRC_MEM: mem_wb_data = dmem_rdata;
-            default:    mem_wb_data = exmem_alu;
+            WB_SRC_MEM: mem_data = dmem_rdata;
+            default:    mem_data = exmem_alu;
         endcase
     end
 
+    assign wb_data = memwb_data;
     assign wb_we   = memwb_v && memwb_cu.reg_write && (memwb_rd != 5'd0);
 
     always_ff @(posedge clk) begin
@@ -248,7 +250,7 @@ module riscv_pipeline_cpu (
 
             memwb_v     <= exmem_v;
             memwb_rd    <= exmem_rd;
-            wb_data     <= mem_wb_data;
+            memwb_data  <= mem_data;
             memwb_cu    <= exmem_cu;
         end
     end
