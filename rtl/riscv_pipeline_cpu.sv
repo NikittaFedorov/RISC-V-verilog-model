@@ -40,7 +40,6 @@ module riscv_pipeline_cpu (
 
     logic        deex_v;
     logic [31:0] deex_pc;
-    logic [31:0] deex_instr;
     logic [4:0]  deex_rs1;
     logic [4:0]  deex_rs2;
     logic [4:0]  deex_rd;
@@ -59,11 +58,8 @@ module riscv_pipeline_cpu (
     logic [31:0] ex_branch_target;
     logic        ex_branch_condition;
     logic        branch_taken;
-    logic        load_use_hazard;
 
     logic        exmem_v;
-    logic [31:0] exmem_pc;
-    logic [31:0] exmem_instr;
     logic [4:0]  exmem_rd;
     logic [31:0] exmem_alu;
     logic [31:0] exmem_wd;
@@ -72,14 +68,11 @@ module riscv_pipeline_cpu (
     logic [31:0] mem_wb_data;
 
     logic        memwb_v;
-    logic [31:0] memwb_pc;
-    logic [31:0] memwb_instr;
     logic [4:0]  memwb_rd;
     logic [31:0] memwb_d;
     riscv_control_t memwb_cu;
 
     logic        wb_we;
-    logic [4:0]  wb_addr;
     logic [31:0] wb_data;
 
     assign imem_addr = pc;
@@ -118,7 +111,7 @@ module riscv_pipeline_cpu (
     riscv_regfile regfile (
         .clk      (clk),
         .we       (wb_we),
-        .wa       (wb_addr),
+        .wa       (memwb_rd),
         .wd       (wb_data),
         .ra1      (de_rs1),
         .ra2      (de_rs2),
@@ -198,8 +191,7 @@ module riscv_pipeline_cpu (
         .pc_we           (pc_we),
         .ifde_we         (ifde_we),
         .ifde_flush      (ifde_flush),
-        .deex_flush      (deex_flush),
-        .load_use_hazard (load_use_hazard)
+        .deex_flush      (deex_flush)
     );
 
     assign dmem_addr  = exmem_alu;
@@ -213,7 +205,6 @@ module riscv_pipeline_cpu (
         endcase
     end
 
-    assign wb_addr = memwb_rd;
     assign wb_data = memwb_d;
     assign wb_we   = memwb_v && memwb_cu.reg_write && (memwb_rd != 5'd0);
 
@@ -242,7 +233,6 @@ module riscv_pipeline_cpu (
             end else begin
                 deex_v     <= ifde_v;
                 deex_pc    <= ifde_pc;
-                deex_instr <= ifde_instr;
                 deex_rs1   <= de_rs1;
                 deex_rs2   <= de_rs2;
                 deex_rd    <= de_rd;
@@ -253,16 +243,12 @@ module riscv_pipeline_cpu (
             end
 
             exmem_v     <= deex_v;
-            exmem_pc    <= deex_pc;
-            exmem_instr <= deex_instr;
             exmem_rd    <= deex_rd;
             exmem_alu   <= ex_alu;
             exmem_wd    <= ex_rs2_forwarded;
             exmem_cu    <= deex_cu;
 
             memwb_v     <= exmem_v;
-            memwb_pc    <= exmem_pc;
-            memwb_instr <= exmem_instr;
             memwb_rd    <= exmem_rd;
             memwb_d     <= mem_wb_data;
             memwb_cu    <= exmem_cu;

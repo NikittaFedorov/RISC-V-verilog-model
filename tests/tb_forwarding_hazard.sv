@@ -27,7 +27,6 @@ module tb_forwarding_hazard;
     logic       ifde_we;
     logic       ifde_flush;
     logic       deex_flush;
-    logic       load_use_hazard;
 
     riscv_forwarding_unit forwarding_unit (
         .deex_rs1        (deex_rs1),
@@ -56,8 +55,7 @@ module tb_forwarding_hazard;
         .pc_we           (pc_we),
         .ifde_we         (ifde_we),
         .ifde_flush      (ifde_flush),
-        .deex_flush      (deex_flush),
-        .load_use_hazard (load_use_hazard)
+        .deex_flush      (deex_flush)
     );
 
     task automatic check_fwd(input [1:0] expected_a, input [1:0] expected_b);
@@ -74,15 +72,13 @@ module tb_forwarding_hazard;
     task automatic check_hazard(input expected_pc_we,
                                 input expected_ifde_we,
                                 input expected_ifde_flush,
-                                input expected_deex_flush,
-                                input expected_load_use);
+                                input expected_deex_flush);
         begin
             #1;
             if (pc_we !== expected_pc_we ||
                 ifde_we !== expected_ifde_we ||
                 ifde_flush !== expected_ifde_flush ||
-                deex_flush !== expected_deex_flush ||
-                load_use_hazard !== expected_load_use) begin
+                deex_flush !== expected_deex_flush) begin
                 $display("FAIL tb_forwarding_hazard: bad hazard outputs");
                 $finish;
             end
@@ -119,10 +115,10 @@ module tb_forwarding_hazard;
         deex_rd = 5'd5;
         deex_mem_read = 1'b1;
         branch_taken = 1'b0;
-        check_hazard(1'b0, 1'b0, 1'b0, 1'b1, 1'b1);
+        check_hazard(1'b0, 1'b0, 1'b0, 1'b1);
 
         branch_taken = 1'b1;
-        check_hazard(1'b1, 1'b1, 1'b1, 1'b1, 1'b1);
+        check_hazard(1'b1, 1'b1, 1'b1, 1'b1);
 
         $display("PASS tb_forwarding_hazard");
         $finish;
