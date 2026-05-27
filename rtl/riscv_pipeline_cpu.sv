@@ -52,7 +52,7 @@ module riscv_pipeline_cpu (
     logic [1:0]  fwd_a_sel;
     logic [1:0]  fwd_b_sel;
     logic [31:0] ex_src_a;
-    logic [31:0] ex_rs2_forwarded;
+    logic [31:0] ex_src_b;
     logic [31:0] ex_alu_b;
     logic [31:0] ex_alu;
     logic [31:0] ex_branch_target;
@@ -153,13 +153,13 @@ module riscv_pipeline_cpu (
         endcase
 
         case (fwd_b_sel)
-            FWD_MEM: ex_rs2_forwarded = exmem_alu;
-            FWD_WB:  ex_rs2_forwarded = wb_data;
-            default: ex_rs2_forwarded = deex_rs2v;
+            FWD_MEM: ex_src_b = exmem_alu;
+            FWD_WB:  ex_src_b = wb_data;
+            default: ex_src_b = deex_rs2v;
         endcase
     end
 
-    assign ex_alu_b = deex_cu.alu_src_imm ? deex_imm : ex_rs2_forwarded;
+    assign ex_alu_b = deex_cu.alu_src_imm ? deex_imm : ex_src_b;
 
     riscv_alu alu (
         .a  (ex_src_a),
@@ -170,8 +170,8 @@ module riscv_pipeline_cpu (
 
     always @* begin
         case (deex_cu.branch_op)
-            BR_NE:   ex_branch_condition = (ex_src_a != ex_rs2_forwarded);
-            default: ex_branch_condition = (ex_src_a == ex_rs2_forwarded);
+            BR_NE:   ex_branch_condition = (ex_src_a != ex_src_b);
+            default: ex_branch_condition = (ex_src_a == ex_src_b);
         endcase
     end
 
@@ -245,7 +245,7 @@ module riscv_pipeline_cpu (
             exmem_v     <= deex_v;
             exmem_rd    <= deex_rd;
             exmem_alu   <= ex_alu;
-            exmem_wd    <= ex_rs2_forwarded;
+            exmem_wd    <= ex_src_b;
             exmem_cu    <= deex_cu;
 
             memwb_v     <= exmem_v;
